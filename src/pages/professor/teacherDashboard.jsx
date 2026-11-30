@@ -17,7 +17,7 @@ const { getCurrentUser } = loginService;
 import { getDashboardStats, getProfessorSubjects } from '../../services/professorService';
 
 // ---- Componente: Card de Métrica ----
-function MetricCard({ title, value, subtitle, subtitleColor }) {
+function MetricCard({ title, value, subtitle }) {
     return (
         <Card
             variant="outlined"
@@ -44,7 +44,7 @@ function MetricCard({ title, value, subtitle, subtitleColor }) {
                 </Typography>
                 <Typography
                     variant="caption"
-                    sx={{ color: subtitleColor || 'var(--c-text-muted)', fontWeight: 500 }}
+                    sx={{ color: 'var(--c-text-muted)', fontWeight: 500 }}
                 >
                     {subtitle}
                 </Typography>
@@ -196,33 +196,18 @@ export default function TeacherDashboard() {
                             <>
                                 {/* Cards de Métricas */}
                                 <Grid container spacing={2} sx={{ mb: 4 }}>
-                                    <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+                                    <Grid size={{ xs: 12, sm: 6 }}>
                                         <MetricCard
                                             title="Suas disciplinas"
                                             value={String(stats?.subjectsCount ?? 0).padStart(2, '0')}
                                             subtitle={`${stats?.subjectsPublished} publicada • ${stats?.subjectsDraft} em preparação`}
                                         />
                                     </Grid>
-                                    <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
+                                    <Grid size={{ xs: 12, sm: 6 }}>
                                         <MetricCard
                                             title="Atividades publicadas"
                                             value={String(stats?.activitiesPublished ?? 0).padStart(2, '0')}
                                             subtitle={stats?.draftLabel}
-                                        />
-                                    </Grid>
-                                    <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-                                        <MetricCard
-                                            title="Entregas recebidas"
-                                            value={`${stats?.deliveriesReceived} / ${stats?.deliveriesTotal}`}
-                                            subtitle={stats?.pendingDeliveryActivity}
-                                            subtitleColor="var(--c-primary-strong)"
-                                        />
-                                    </Grid>
-                                    <Grid size={{ xs: 12, sm: 6, lg: 3 }}>
-                                        <MetricCard
-                                            title="Para avaliar"
-                                            value={String(stats?.toReview ?? 0)}
-                                            subtitle={`Prazo da turma: ${stats?.reviewDeadline}`}
                                         />
                                     </Grid>
                                 </Grid>

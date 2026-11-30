@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link as RouterLink, useNavigate } from 'react-router-dom';
+import { Link as RouterLink, useLocation, useNavigate } from 'react-router-dom';
 import SideSectionJoinSite from '../components/sideSectionJoinSite/sideSectionJoinSite';
 import InputField from '../components/common/InputField';
 import PrimaryButton from '../components/common/PrimaryButton';
@@ -24,26 +24,25 @@ function Login() {
     // Estados de controle da conversa com a service
     const [loading, setLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
-    const [successMessage, setSuccessMessage] = useState('');
+    // Mensagem recebida da tela de cadastro
+    const { state } = useLocation();
+    const [successMessage, setSuccessMessage] = useState(state?.message || '');
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        // TODO: reativar a validação/autenticação abaixo quando o backend estiver pronto.
-        navigate('/home');
+        setErrorMessage('');
+        setSuccessMessage('');
+        setLoading(true);
 
-        // setErrorMessage('');
-        // setSuccessMessage('');
-        // setLoading(true);
-
-        // try {
-        //     const response = await loginService.login(email, password, rememberMe);
-        //     setSuccessMessage(response.message);
-        //     navigate('/home');
-        // } catch (err) {
-        //     setErrorMessage(err.message || 'Erro ao realizar login. Tente novamente.');
-        // } finally {
-        //     setLoading(false);
-        // }
+        try {
+            const response = await loginService.login(email, password, rememberMe);
+            setSuccessMessage(response.message);
+            navigate(response.user.role === 'admin' ? '/admin' : '/home');
+        } catch (err) {
+            setErrorMessage(err.message || 'Erro ao realizar login. Tente novamente.');
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (

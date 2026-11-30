@@ -173,7 +173,7 @@ function ProfileDetails({ profile, options, saving, error, onSubmit, onClose }) 
             {isTeacherRole && (
                 <>
                     <Box sx={{ mb: 2 }}>
-                        <FieldLabel required>Associar às disciplinas</FieldLabel>
+                        <FieldLabel required={managingTeacher}>Associar às disciplinas</FieldLabel>
                         <StyledSelect
                             value=""
                             onChange={(v) => v && setSubjects((s) => [...s, v])}
@@ -296,7 +296,9 @@ export default function AdminProfiles() {
     const handleAssign = async ({ role, subjects }) => {
         setFormError('');
         setFeedback('');
-        if (role === 'professor' && subjects.length === 0) {
+        // Um professor novo pode ser aprovado sem disciplina e criar as suas depois.
+        // Para quem já é professor, salvar a lista vazia tiraria todas as disciplinas.
+        if (role === 'professor' && selected.role === 'professor' && subjects.length === 0) {
             setFormError('Associe ao menos uma disciplina ao professor.');
             return;
         }

@@ -5,8 +5,10 @@ import SideBar from '../components/sideBar/sideBar';
 import Header from '../components/header/header';
 import CardSubject from '../components/common/cardSubject/cardSubject';
 import subjectService from '../services/subjectService';
+import loginService from '../services/loginService';
 
-function Home({ name_user }) {
+function Home() {
+    const name_user = loginService.getCurrentUser()?.name;
     const [subjects, setSubjects] = useState([]);
 
     useEffect(() => {

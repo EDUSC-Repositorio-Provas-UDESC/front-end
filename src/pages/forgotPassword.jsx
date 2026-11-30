@@ -7,8 +7,7 @@ import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlin
 import SideSectionJoinSite from '../components/sideSectionJoinSite/sideSectionJoinSite';
 import InputField from '../components/common/InputField';
 import PrimaryButton from '../components/common/PrimaryButton';
-import loginService, { MOCK_RESET_CODE } from '../services/loginService';
-import { IS_MOCK_MODE } from '../services/apiClient';
+import loginService from '../services/loginService';
 
 // Etapas do fluxo "Esqueci minha senha"
 const STEPS = [
@@ -28,7 +27,7 @@ const STEP_TEXT = {
     },
     password: {
         title: 'Crie uma nova senha.',
-        subtitle: 'Use ao menos 8 caracteres, incluindo letras e números.',
+        subtitle: 'Use ao menos 8 caracteres',
     },
     done: {
         title: 'Senha redefinida!',
@@ -204,11 +203,6 @@ function ForgotPassword() {
                     {infoMessage && step === 'code' && (
                         <Alert severity="info" sx={{ mb: '16px', borderRadius: '7px', fontSize: '0.8125rem' }}>
                             {infoMessage}
-                            {IS_MOCK_MODE && (
-                                <>
-                                    {' '}Modo de teste: use o código <strong>{MOCK_RESET_CODE}</strong>.
-                                </>
-                            )}
                         </Alert>
                     )}
 

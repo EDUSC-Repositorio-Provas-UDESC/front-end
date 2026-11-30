@@ -9,7 +9,6 @@ import SideBar from '../components/sideBar/sideBar';
 import Header from '../components/header/header';
 import PrimaryButton from '../components/common/PrimaryButton';
 import subjectService from '../services/subjectService';
-import loginService from '../services/loginService';
 
 // Quantidade de contribuições por página
 const PAGE_SIZE = 5;
@@ -19,10 +18,6 @@ function MyContents() {
     const [items, setItems] = useState([]);
     const [total, setTotal] = useState(0);
     const [page, setPage] = useState(1);
-    const [userRole, setUserRole] = useState(() => {
-        const u = loginService.getCurrentUser();
-        return String(u?.role || 'aluno').toLowerCase();
-    });
 
     const loadContributions = async (targetPage = page) => {
         const data = await subjectService.getMyContributions({ page: targetPage, pageSize: PAGE_SIZE });
@@ -38,23 +33,7 @@ function MyContents() {
     useEffect(() => {
         loadContributions(page);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [userRole, page]);
-
-    const handleToggleRole = () => {
-        const nextRole = userRole === 'aluno' ? 'professor' : 'aluno';
-        const current = loginService.getCurrentUser() || {
-            id: 101,
-            name: nextRole === 'professor' ? 'Profa. Ana Martins' : 'Mariana Costa',
-            email: 'mariana.costa@edu.udesc.br',
-        };
-        const updatedUser = {
-            ...current,
-            name: nextRole === 'professor' ? 'Profa. Ana Martins' : 'Mariana Costa',
-            role: nextRole,
-        };
-        localStorage.setItem('udesc_estuda_user', JSON.stringify(updatedUser));
-        setUserRole(nextRole);
-    };
+    }, [page]);
 
     const handleDelete = async (id) => {
         await subjectService.deleteContribution(id);
@@ -72,12 +51,7 @@ function MyContents() {
 
     return (
         <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, width: '100%', height: '100vh', overflow: 'hidden', backgroundColor: 'var(--c-bg)' }}>
-            <SideBar
-                defaultActive="conteudos"
-                userName={userRole === 'professor' ? 'Profa. Ana Martins' : 'Mariana Costa'}
-                userRole={userRole === 'professor' ? 'Professor' : 'Aluno'}
-                userInitials={userRole === 'professor' ? 'AM' : 'MC'}
-            />
+            <SideBar defaultActive="conteudos" />
 
             <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0, minHeight: 0 }}>
                 <Header breadcrumbs={breadcrumbs} />
@@ -170,6 +144,8 @@ function MyContents() {
 
                         {items.map((item) => {
                             const isPending = item.status === 'pendente';
+                            // A API mantém `status: "pendente"` no rejeitado; a decisão vem em `requestStatus`
+                            const isRejected = isPending && item.requestStatus === 'rejeitada';
 
                             return (
                                 <Box
@@ -203,7 +179,12 @@ function MyContents() {
                                             {item.typeLabel} • {item.subjectName} • {item.date}
                                         </Typography>
 
-                                        {isPending ? (
+                                        {isRejected ? (
+                                            <Typography sx={{ fontSize: '0.6875rem', fontWeight: 600, color: 'var(--c-danger)', marginTop: '8px' }}>
+                                                Pedido {item.requestCode} rejeitado pelo administrador
+                                                {item.decisionNote && ` • Motivo: ${item.decisionNote}`}
+                                            </Typography>
+                                        ) : isPending ? (
                                             <Typography sx={{ fontSize: '0.6875rem', fontWeight: 600, color: 'var(--c-warning)', marginTop: '8px' }}>
                                                 Pedido {item.requestCode} enviado ao administrador • Aguardando análise
                                             </Typography>
@@ -219,15 +200,15 @@ function MyContents() {
                                         <Box
                                             sx={{
                                                 display: 'inline-block',
-                                                backgroundColor: isPending ? 'var(--c-warning-soft)' : 'var(--c-primary-soft)',
-                                                color: isPending ? 'var(--c-warning)' : 'var(--c-primary)',
+                                                backgroundColor: isRejected ? 'var(--c-danger-soft)' : isPending ? 'var(--c-warning-soft)' : 'var(--c-primary-soft)',
+                                                color: isRejected ? 'var(--c-danger)' : isPending ? 'var(--c-warning)' : 'var(--c-primary)',
                                                 fontSize: '0.6875rem',
                                                 fontWeight: 700,
                                                 borderRadius: '6px',
                                                 padding: '3px 10px',
                                             }}
                                         >
-                                            {isPending ? 'Pendente' : 'Publicado'}
+                                            {isRejected ? 'Rejeitado' : isPending ? 'Pendente' : 'Publicado'}
                                         </Box>
                                     </Box>
 

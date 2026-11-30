@@ -10,15 +10,17 @@ import StarBorderOutlinedIcon from '@mui/icons-material/StarBorderOutlined';
 import NorthEastIcon from '@mui/icons-material/NorthEast';
 import StarRoundedIcon from '@mui/icons-material/StarRounded';
 import IconButton from '@mui/material/IconButton';
+import subjectService from '../../../services/subjectService';
 import './cardSubject.css';
 
 export default function CardSubject({ tag, name, teacher, description, resourcesQty, favorite: initialFavorite = false }) {
     const navigate = useNavigate();
     const [favorite, setFavorite] = useState(initialFavorite);
 
-    const handleFavoriteClick = (e) => {
+    const handleFavoriteClick = async (e) => {
         e.stopPropagation();
-        setFavorite(!favorite);
+        const result = await subjectService.setFavorite(tag, !favorite);
+        setFavorite(result.favorite);
     }
 
     const handleCardClick = () => {

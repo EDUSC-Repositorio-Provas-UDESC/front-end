@@ -60,6 +60,11 @@ function Subject() {
         return () => window.removeEventListener('keydown', onKeyDown);
     }, []);
 
+    const handleFavoriteClick = async () => {
+        const result = await subjectService.setFavorite(tag, !favorite);
+        setFavorite(result.favorite);
+    };
+
     const handleCategoryChange = (_, value) => {
         setCategory(value);
         setLimit(PAGE_STEP);
@@ -115,7 +120,7 @@ function Subject() {
                                 <Box sx={{ display: 'flex', gap: '10px', flexShrink: 0, alignItems: 'center' }}>
                                     <Button
                                         variant="outlined"
-                                        onClick={() => setFavorite(!favorite)}
+                                        onClick={handleFavoriteClick}
                                         startIcon={favorite ? <StarRoundedIcon /> : <StarBorderOutlinedIcon />}
                                         sx={{ textTransform: 'none', fontWeight: 600, fontSize: '0.7812rem', color: 'var(--c-text)', borderColor: 'var(--c-border)', backgroundColor: 'var(--c-surface)', borderRadius: '7px', height: '36px' }}
                                     >

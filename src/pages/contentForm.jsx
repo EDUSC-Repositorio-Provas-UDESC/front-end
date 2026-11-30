@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Box, Typography, InputBase, Button, IconButton } from '@mui/material';
+import { Alert, Box, Typography, InputBase, Button, IconButton } from '@mui/material';
 import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
 import CloseIcon from '@mui/icons-material/Close';
@@ -19,6 +19,7 @@ import subjectService from '../services/subjectService';
 import loginService from '../services/loginService';
 
 const RESOURCE_TYPES = [
+    { value: 'prova', label: 'Prova' },
     { value: 'exercicio', label: 'Exercício' },
     { value: 'arquivo', label: 'Arquivo' },
     { value: 'link', label: 'Link' },
@@ -84,6 +85,7 @@ function ContentForm() {
 
     const [isDragging, setIsDragging] = useState(false);
     const [uploadedFile, setUploadedFile] = useState(null);
+    const [error, setError] = useState('');
 
     const [questions, setQuestions] = useState(() => [createEmptyQuestion(1)]);
     const [links, setLinks] = useState(() => [createEmptyLink(1)]);
@@ -159,14 +161,15 @@ function ContentForm() {
     };
 
     // Handlers de Upload / Drag-and-Drop de Arquivo
-    const handleFileSelect = (file) => {
+    const handleFileSelect = async (file) => {
         if (!file) return;
-        const objectUrl = URL.createObjectURL(file);
-        setUploadedFile({
-            name: file.name,
-            size: formatFileSize(file.size),
-            url: objectUrl,
-        });
+        setError('');
+        try {
+            const { fileName, fileSize, fileUrl } = await subjectService.uploadFile(file);
+            setUploadedFile({ name: fileName, size: fileSize || formatFileSize(file.size), url: fileUrl });
+        } catch (err) {
+            setError(err.message);
+        }
     };
 
     const handleDrop = (e) => {
@@ -246,21 +249,28 @@ function ContentForm() {
     // Salvar / Enviar formulário
     const handleSubmit = async (e) => {
         e.preventDefault();
-        const saved = await subjectService.saveContribution({
-            id: isEdit ? id : undefined,
-            title,
-            subjectTag,
-            teacher,
-            resourceType,
-            fileName: uploadedFile?.name,
-            fileSize: uploadedFile?.size,
-            fileUrl: uploadedFile?.url,
-            description,
-            supportUrl,
-            citation,
-            questions,
-            links,
-        });
+        setError('');
+        let saved;
+        try {
+            saved = await subjectService.saveContribution({
+                id: isEdit ? id : undefined,
+                title,
+                subjectTag,
+                teacher,
+                resourceType,
+                fileName: uploadedFile?.name,
+                fileSize: uploadedFile?.size,
+                fileUrl: uploadedFile?.url,
+                description,
+                supportUrl,
+                citation,
+                questions,
+                links,
+            });
+        } catch (err) {
+            setError(err.message);
+            return;
+        }
 
         setStatusBanner({
             visible: true,
@@ -292,7 +302,6 @@ function ContentForm() {
                 defaultActive="conteudos"
                 userName={authorName}
                 userRole={isProfessor ? 'Professor' : 'Aluno'}
-                userInitials={isProfessor ? 'AM' : 'MC'}
             />
 
             <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0, minHeight: 0 }}>
@@ -446,7 +455,7 @@ function ContentForm() {
                             </Box>
 
                             {/* ÁREA DINÂMICA 1: ARQUIVO (Drag & Drop) */}
-                            {resourceType === 'arquivo' && (
+                            {(resourceType === 'arquivo' || resourceType === 'prova') && (
                                 <Box
                                     onDragOver={(e) => {
                                         e.preventDefault();
@@ -961,6 +970,8 @@ function ContentForm() {
                                     />
                                 </Box>
                             </Box>
+
+                            {error && <Alert severity="error">{error}</Alert>}
 
                             {/* Rodapé de Ações */}
                             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginTop: '6px', flexWrap: 'wrap' }}>

@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 import SideSectionJoinSite from '../components/sideSectionJoinSite/sideSectionJoinSite';
-import ComboBox from '../components/common/ComboBox';
+import ComboBox from '../components/common/combobox';
 import loginService from '../services/loginService';
 
 import InputField from '../components/common/InputField';
@@ -21,6 +22,7 @@ import {
 } from '@mui/material';
 
 function Sigin() {
+    const navigate = useNavigate();
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -28,11 +30,11 @@ function Sigin() {
     const [role, setRole] = useState('aluno');
     const [termsAccepted, setTermsAccepted] = useState(true);
     const [roleTeacher, setRoleTeacher] = useState(false);
+    const [courses, setCourses] = useState([]);
 
     // Estados para conversa com a service
     const [loading, setLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
-    const [successMessage, setSuccessMessage] = useState('');
 
     useEffect(() => {
         if (role === 'professor') {
@@ -42,10 +44,16 @@ function Sigin() {
         }
     }, [role]);
 
+    useEffect(() => {
+        loginService
+            .getCourses()
+            .then(setCourses)
+            .catch((err) => setErrorMessage(err.message));
+    }, []);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         setErrorMessage('');
-        setSuccessMessage('');
         setLoading(true);
 
         try {
@@ -59,8 +67,7 @@ function Sigin() {
                 termsAccepted
             });
 
-            setSuccessMessage(response.message);
-            console.log('Usuário cadastrado com sucesso:', response.user);
+            navigate('/', { state: { message: response.message } });
         } catch (err) {
             setErrorMessage(err.message || 'Erro ao realizar cadastro.');
         } finally {
@@ -166,12 +173,6 @@ function Sigin() {
                             {errorMessage}
                         </Alert>
                     )}
-                    {successMessage && (
-                        <Alert severity="success" sx={{ marginBottom: '10px', borderRadius: '7px', fontSize: '0.75rem', padding: '4px 10px' }}>
-                            {successMessage}
-                        </Alert>
-                    )}
-
                     {/* Formulário com Inputs reutilizados */}
                     <Box
                         component="form"
@@ -215,7 +216,7 @@ function Sigin() {
                             onChange={(e) => setPassword(e.target.value)}
                             autoComplete="new-password"
                             required
-                            helperText="Use ao menos 8 caracteres, incluindo letras e números."
+                            helperText="Use ao menos 8 caracteres."
                         />
 
                         {/* Campo: Curso de graduação */}
@@ -223,16 +224,7 @@ function Sigin() {
                             label="Curso de graduação *"
                             value={course}
                             onChange={setCourse}
-                            options={[
-                                { value: 'cct-cc', label: 'Ciência da Computação — CCT' },
-                                { value: 'cct-es', label: 'Engenharia de Software — CCT' },
-                                { value: 'cct-ee', label: 'Engenharia Elétrica — CCT' },
-                                { value: 'cct-em', label: 'Engenharia Mecânica — CCT' },
-                                { value: 'cct-ec', label: 'Engenharia Civil — CCT' },
-                                { value: 'cct-lf', label: 'Licenciatura em Física — CCT' },
-                                { value: 'cct-lq', label: 'Licenciatura em Química — CCT' },
-                                { value: 'cct-lm', label: 'Licenciatura em Matemática — CCT' },
-                            ]}
+                            options={courses}
                             placeholder="Selecione seu curso"
                             required
                         />
