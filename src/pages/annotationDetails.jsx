@@ -196,7 +196,7 @@ function AnnotationDetails() {
                                         <PrimaryButton
                                             fullWidth={false}
                                             onClick={() => navigate(resource.href)}
-                                            sx={{ height: '36px', fontSize: '0.7812rem', whiteSpace: 'nowrap' }}
+                                            sx={{ height: '36px', marginTop: 0, fontSize: '0.7812rem', whiteSpace: 'nowrap' }}
                                         >
                                             Abrir conteúdo →
                                         </PrimaryButton>
@@ -249,10 +249,11 @@ function AnnotationDetails() {
                                         }}
                                     />
 
-                                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                                    <Box sx={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '8px' }}>
                                         <Button
                                             onClick={() => setShowNewNoteForm(false)}
                                             sx={{
+                                                height: '34px',
                                                 textTransform: 'none',
                                                 fontSize: '0.7812rem',
                                                 fontWeight: 600,
@@ -264,7 +265,7 @@ function AnnotationDetails() {
                                         <PrimaryButton
                                             fullWidth={false}
                                             onClick={handleSaveNewNote}
-                                            sx={{ height: '34px', fontSize: '0.7812rem' }}
+                                            sx={{ height: '34px', marginTop: 0, fontSize: '0.7812rem' }}
                                         >
                                             Salvar anotação
                                         </PrimaryButton>

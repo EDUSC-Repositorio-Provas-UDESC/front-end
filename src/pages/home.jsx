@@ -7,9 +7,18 @@ import CardSubject from '../components/common/cardSubject/cardSubject';
 import subjectService from '../services/subjectService';
 import loginService from '../services/loginService';
 
+const normalize = (text = '') => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
 function Home() {
     const name_user = loginService.getCurrentUser()?.name;
     const [subjects, setSubjects] = useState([]);
+    const [search, setSearch] = useState('');
+
+    // Filtra os favoritos enquanto digita, sem diferenciar maiúsculas nem acentos
+    const term = normalize(search.trim());
+    const visibleSubjects = term
+        ? subjects.filter((s) => [s.name, s.tag, s.teacher].some((field) => normalize(field).includes(term)))
+        : subjects;
 
     useEffect(() => {
         const getSubjects = async () => {
@@ -43,7 +52,9 @@ function Home() {
                             </Typography>
                             <InputBase
                                 fullWidth
-                                placeholder="Buscar disciplinas, materiais ou professores..."
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Buscar nas suas favoritas por nome, código ou professor..."
                                 startAdornment={<SearchIcon sx={{ color: 'var(--c-text-muted)', marginRight: '10px', fontSize: 20 }} />}
                                 sx={{ backgroundColor: 'var(--c-surface)', borderRadius: '8px', padding: '9px 14px', fontSize: '0.8125rem' }}
                             />
@@ -59,10 +70,16 @@ function Home() {
                         </Box>
 
                         <Box sx={{ display: 'grid', gap: '14px', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' } }}>
-                            {subjects.map((subject) => (
+                            {visibleSubjects.map((subject) => (
                                 <CardSubject key={subject.id} {...subject} />
                             ))}
                         </Box>
+
+                        {term && visibleSubjects.length === 0 && (
+                            <Typography sx={{ fontSize: '0.8125rem', color: 'var(--c-text-muted)' }}>
+                                Nenhuma disciplina favorita encontrada para &ldquo;{search.trim()}&rdquo;.
+                            </Typography>
+                        )}
                     </Box>
                 </Box>
             </Box>
